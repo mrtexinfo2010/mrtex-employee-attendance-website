@@ -30,15 +30,59 @@ window.addEventListener("DOMContentLoaded", () => {
   entryDateInput.value = today;
 
   defaultEmployees.forEach(name => {
-    addEmployeeRow(name);
+    addEmployeeRow(name, "Present");
   });
 });
 
+// Status পরিবর্তন করলে সবুজ বা লাল মার্ক আপডেট করার ফাংশন
+function updateStatusVisual(selectEl) {
+  const row = selectEl.closest("tr");
+  const badge = row.querySelector(".status-badge");
+  const visitingInput = row.querySelector(".visiting-area");
+  const inInput = row.querySelector(".in-time");
+  const outInput = row.querySelector(".out-time");
+
+  if (selectEl.value === "Present") {
+    selectEl.classList.remove("is-absent");
+    selectEl.classList.add("is-present");
+    badge.className = "status-badge badge-present";
+    badge.textContent = "🟢 Present";
+
+    visitingInput.disabled = false;
+    inInput.disabled = false;
+    outInput.disabled = false;
+    if (visitingInput.value === "Absent") {
+      visitingInput.value = "";
+    }
+  } else {
+    selectEl.classList.remove("is-present");
+    selectEl.classList.add("is-absent");
+    badge.className = "status-badge badge-absent";
+    badge.textContent = "🔴 Absent";
+
+    visitingInput.value = "Absent";
+    inInput.value = "";
+    outInput.value = "";
+    visitingInput.disabled = true;
+    inInput.disabled = true;
+    outInput.disabled = true;
+  }
+}
+
 // নতুন রো যোগ করার ফাংশন
-function addEmployeeRow(name = "") {
+function addEmployeeRow(name = "", status = "Present") {
   const tr = document.createElement("tr");
   tr.innerHTML = `
     <td><input type="text" class="emp-name" value="${name}" placeholder="Employee Name" required></td>
+    <td class="status-cell">
+      <div class="status-box">
+        <select class="status-select" onchange="updateStatusVisual(this)">
+          <option value="Present" ${status === "Present" ? "selected" : ""}>Present</option>
+          <option value="Absent" ${status === "Absent" ? "selected" : ""}>Absent</option>
+        </select>
+        <span class="status-badge"></span>
+      </div>
+    </td>
     <td><input type="text" class="visiting-area" placeholder="e.g. Uttara + Office"></td>
     <td><input type="text" class="in-time" placeholder="e.g. 9:00"></td>
     <td><input type="text" class="out-time" placeholder="e.g. 6:00"></td>
@@ -47,6 +91,9 @@ function addEmployeeRow(name = "") {
     </td>
   `;
   tableBody.appendChild(tr);
+
+  const selectEl = tr.querySelector(".status-select");
+  updateStatusVisual(selectEl);
 }
 
 // রো ডিলিট করার ফাংশন
@@ -56,7 +103,7 @@ function removeRow(btn) {
 }
 
 addRowBtn.addEventListener("click", () => {
-  addEmployeeRow("");
+  addEmployeeRow("", "Present");
 });
 
 // ফর্ম সাবমিট এবং Google Sheet-এ ডেটা পাঠানো
@@ -69,13 +116,15 @@ movementForm.addEventListener("submit", async (e) => {
 
   rows.forEach(row => {
     const name = row.querySelector(".emp-name").value.trim();
-    const visitingArea = row.querySelector(".visiting-area").value.trim();
-    const inTime = row.querySelector(".in-time").value.trim();
-    const outTime = row.querySelector(".out-time").value.trim();
+    const status = row.querySelector(".status-select").value;
+    const visitingArea = status === "Absent" ? "Absent" : row.querySelector(".visiting-area").value.trim();
+    const inTime = status === "Absent" ? "" : row.querySelector(".in-time").value.trim();
+    const outTime = status === "Absent" ? "" : row.querySelector(".out-time").value.trim();
 
     if (name !== "") {
       entries.push({
         name: name,
+        status: status,
         visitingArea: visitingArea,
         inTime: inTime,
         outTime: outTime
@@ -110,7 +159,14 @@ movementForm.addEventListener("submit", async (e) => {
 
     if (result.status === "success") {
       showStatus("Data successfully saved to Google Sheet!", "success");
-      document.querySelectorAll(".visiting-area, .in-time, .out-time").forEach(input => input.value = "");
+      document.querySelectorAll("#tableBody tr").forEach(row => {
+        const selectEl = row.querySelector(".status-select");
+        selectEl.value = "Present";
+        row.querySelector(".visiting-area").value = "";
+        row.querySelector(".in-time").value = "";
+        row.querySelector(".out-time").value = "";
+        updateStatusVisual(selectEl);
+      });
     } else {
       showStatus("Error: " + result.message, "error");
     }
