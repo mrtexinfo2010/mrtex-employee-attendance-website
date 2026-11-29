@@ -12,7 +12,7 @@ body {
 }
 
 .container {
-  max-width: 950px;
+  max-width: 1050px;
   margin: 0 auto;
   background: #ffffff;
   padding: 25px;
@@ -76,6 +76,7 @@ th, td {
   border: 1px solid #ddd;
   padding: 10px;
   text-align: left;
+  vertical-align: middle;
 }
 
 th {
@@ -85,7 +86,8 @@ th {
   text-align: center;
 }
 
-td input {
+td input,
+td select {
   width: 100%;
   padding: 8px;
   border: 1px solid #ccc;
@@ -93,9 +95,59 @@ td input {
   font-size: 14px;
 }
 
-td input:focus {
+td input:focus,
+td select:focus {
   outline: none;
   border-color: #1a73e8;
+}
+
+/* Present & Absent স্টাইল */
+.status-cell {
+  min-width: 165px;
+}
+
+.status-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-select {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.status-select.is-present {
+  background-color: #e6f4ea;
+  color: #137333;
+  border-color: #1e8e3e;
+}
+
+.status-select.is-absent {
+  background-color: #fce8e6;
+  color: #c5221f;
+  border-color: #d93025;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-present {
+  background-color: #1e8e3e;
+  color: #ffffff;
+}
+
+.badge-absent {
+  background-color: #d93025;
+  color: #ffffff;
 }
 
 .btn-primary {
