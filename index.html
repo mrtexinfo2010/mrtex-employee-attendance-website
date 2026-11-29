@@ -10,13 +10,23 @@
 
   <div class="container">
     <header>
-      <h2>Employee Movement Log</h2>
-      <p>Daily Movement & Attendance Entry System</p>
+      <div class="header-top">
+        <div class="header-titles">
+          <h2>Employee Movement Log</h2>
+          <p>Daily Movement & Attendance Entry System</p>
+        </div>
+        <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Light or Dark Theme">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText">Dark Mode</span>
+        </button>
+      </div>
     </header>
 
     <div class="date-section">
-      <label for="entryDate">Select Date:</label>
-      <input type="date" id="entryDate" required>
+      <div class="date-picker-group">
+        <label for="entryDate">Select Date:</label>
+        <input type="date" id="entryDate" required>
+      </div>
       <button type="button" id="addRowBtn" class="btn-secondary">+ Add Extra Row</button>
     </div>
 
