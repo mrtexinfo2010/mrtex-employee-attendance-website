@@ -1,8 +1,9 @@
+// আপনার Apps Script Web App URL
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwcNN5HcUJAzNNxsabrafsK90tegfhp3V8AEGd6EeScdWQyy0Lfumxi4KVxjJmp2uISg/exec";
 
 const THEME_STORAGE_KEY = "movement_log_theme";
-const DEFAULT_SCHEDULED_TIME = "09:00";
 
+// আপনার ছবির এমপ্লয়িদের ডিফল্ট তালিকা
 const defaultEmployees = [
   "Tahmina Islam",
   "Nazmul Islam",
@@ -20,17 +21,15 @@ const defaultEmployees = [
 
 const tableBody = document.getElementById("tableBody");
 const entryDateInput = document.getElementById("entryDate");
-const reloadDateBtn = document.getElementById("reloadDateBtn");
 const addRowBtn = document.getElementById("addRowBtn");
 const movementForm = document.getElementById("movementForm");
 const submitBtn = document.getElementById("submitBtn");
 const statusMessage = document.getElementById("statusMessage");
-const syncBanner = document.getElementById("syncBanner");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 const themeIcon = document.getElementById("themeIcon");
 const themeText = document.getElementById("themeText");
 
-// থিম কন্ট্রোল
+// Light / Dark থিম সেট করার ফাংশন
 function applyTheme(theme) {
   const isDark = theme === "dark";
   document.body.classList.toggle("dark-theme", isDark);
@@ -54,79 +53,23 @@ themeToggleBtn.addEventListener("click", () => {
   applyTheme(isCurrentlyDark ? "light" : "dark");
 });
 
-// সময় পার্স করার ফাংশন (যেমন: "9:00", "09:15", "9.05", "18:30")
-function parseTimeToMinutes(rawStr) {
-  if (!rawStr) return null;
-  const cleaned = String(rawStr).trim().replace(".", ":");
-  const parts = cleaned.split(":");
-  if (parts.length < 2) return null;
+// পেজ লোড হলে থিম, আজকের তারিখ এবং ডিফল্ট এমপ্লয়ি রো তৈরি করা
+window.addEventListener("DOMContentLoaded", () => {
+  initTheme();
 
-  const hours = parseInt(parts[0], 10);
-  const minutes = parseInt(parts[1], 10);
+  const today = new Date().toISOString().split("T")[0];
+  entryDateInput.value = today;
 
-  if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
-  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+  defaultEmployees.forEach(name => {
+    addEmployeeRow(name, "Present");
+  });
+});
 
-  return hours * 60 + minutes;
-}
-
-function formatDiffMinutes(diffMins) {
-  const hrs = Math.floor(diffMins / 60);
-  const mins = diffMins % 60;
-  if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
-  if (hrs > 0) return `${hrs}h`;
-  return `${mins}m`;
-}
-
-// Scheduled ও In Time তুলনা করে Early / On Time / Late হিসাব করা
-function calculateArrival(status, scheduledStr, inTimeStr) {
-  if (status === "Absent") {
-    return { label: "Absent", className: "arrival-late" };
-  }
-
-  const inMins = parseTimeToMinutes(inTimeStr);
-  if (inMins === null) {
-    return { label: "—", className: "arrival-neutral" };
-  }
-
-  const schedMins = parseTimeToMinutes(scheduledStr || DEFAULT_SCHEDULED_TIME);
-  if (schedMins === null) {
-    return { label: "Recorded", className: "arrival-ontime" };
-  }
-
-  if (inMins < schedMins) {
-    return {
-      label: `Early (${formatDiffMinutes(schedMins - inMins)})`,
-      className: "arrival-early"
-    };
-  }
-
-  if (inMins > schedMins) {
-    return {
-      label: `Late (${formatDiffMinutes(inMins - schedMins)})`,
-      className: "arrival-late"
-    };
-  }
-
-  return { label: "On Time", className: "arrival-ontime" };
-}
-
-function updateRowArrival(row) {
-  const status = row.querySelector(".status-select").value;
-  const scheduled = row.querySelector(".scheduled-time").value;
-  const inTime = row.querySelector(".in-time").value;
-  const pill = row.querySelector(".arrival-pill");
-
-  const info = calculateArrival(status, scheduled, inTime);
-  pill.textContent = info.label;
-  pill.className = `arrival-pill ${info.className}`;
-}
-
+// Status পরিবর্তন করলে সবুজ বা লাল মার্ক আপডেট করার ফাংশন
 function updateStatusVisual(selectEl) {
   const row = selectEl.closest("tr");
   const badge = row.querySelector(".status-badge");
   const visitingInput = row.querySelector(".visiting-area");
-  const schedInput = row.querySelector(".scheduled-time");
   const inInput = row.querySelector(".in-time");
   const outInput = row.querySelector(".out-time");
 
@@ -137,15 +80,10 @@ function updateStatusVisual(selectEl) {
     badge.textContent = "🟢 Present";
 
     visitingInput.disabled = false;
-    schedInput.disabled = false;
     inInput.disabled = false;
     outInput.disabled = false;
-
     if (visitingInput.value === "Absent") {
       visitingInput.value = "";
-    }
-    if (!schedInput.value.trim()) {
-      schedInput.value = DEFAULT_SCHEDULED_TIME;
     }
   } else {
     selectEl.classList.remove("is-present");
@@ -157,25 +95,16 @@ function updateStatusVisual(selectEl) {
     inInput.value = "";
     outInput.value = "";
     visitingInput.disabled = true;
-    schedInput.disabled = true;
     inInput.disabled = true;
     outInput.disabled = true;
   }
-
-  updateRowArrival(row);
 }
 
-function addEmployeeRow(data = {}) {
-  const name = data.name || "";
-  const status = data.status === "Absent" ? "Absent" : "Present";
-  const visitingArea = data.visitingArea || "";
-  const scheduled = data.scheduled || DEFAULT_SCHEDULED_TIME;
-  const inTime = data.inTime || "";
-  const outTime = data.outTime || "";
-
+// নতুন রো যোগ করার ফাংশন
+function addEmployeeRow(name = "", status = "Present") {
   const tr = document.createElement("tr");
   tr.innerHTML = `
-    <td class="col-name"><input type="text" class="emp-name" value="${escapeAttr(name)}" placeholder="Employee Name" required></td>
+    <td><input type="text" class="emp-name" value="${name}" placeholder="Employee Name" required></td>
     <td class="status-cell">
       <div class="status-box">
         <select class="status-select" onchange="updateStatusVisual(this)">
@@ -185,11 +114,9 @@ function addEmployeeRow(data = {}) {
         <span class="status-badge"></span>
       </div>
     </td>
-    <td><input type="text" class="visiting-area" value="${escapeAttr(visitingArea)}" placeholder="e.g. Uttara + Office"></td>
-    <td class="col-time"><input type="text" class="scheduled-time" value="${escapeAttr(scheduled)}" placeholder="09:00" oninput="updateRowArrival(this.closest('tr'))"></td>
-    <td class="col-time"><input type="text" class="in-time" value="${escapeAttr(inTime)}" placeholder="e.g. 8:45" oninput="updateRowArrival(this.closest('tr'))"></td>
-    <td class="col-time"><input type="text" class="out-time" value="${escapeAttr(outTime)}" placeholder="e.g. 6:00"></td>
-    <td class="arrival-cell"><span class="arrival-pill arrival-neutral">—</span></td>
+    <td><input type="text" class="visiting-area" placeholder="e.g. Uttara + Office"></td>
+    <td><input type="text" class="in-time" placeholder="e.g. 9:00"></td>
+    <td><input type="text" class="out-time" placeholder="e.g. 6:00"></td>
     <td style="text-align: center;">
       <button type="button" class="btn-delete" onclick="removeRow(this)">Remove</button>
     </td>
@@ -200,80 +127,17 @@ function addEmployeeRow(data = {}) {
   updateStatusVisual(selectEl);
 }
 
-function escapeAttr(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
+// রো ডিলিট করার ফাংশন
 function removeRow(btn) {
   const row = btn.closest("tr");
   row.remove();
 }
 
 addRowBtn.addEventListener("click", () => {
-  addEmployeeRow({ name: "", status: "Present", scheduled: DEFAULT_SCHEDULED_TIME });
+  addEmployeeRow("", "Present");
 });
 
-function setSyncBanner(text, mode) {
-  syncBanner.textContent = text;
-  syncBanner.className = `sync-banner sync-${mode}`;
-}
-
-function renderDefaultRows() {
-  tableBody.innerHTML = "";
-  defaultEmployees.forEach(name => {
-    addEmployeeRow({ name, status: "Present", scheduled: DEFAULT_SCHEDULED_TIME });
-  });
-}
-
-// নির্বাচিত তারিখের আগের ডেটা Google Sheet থেকে লোড করা
-async function loadDateEntries(isoDate) {
-  if (!isoDate) return;
-
-  setSyncBanner(`Checking Google Sheet for ${isoDate}...`, "loading");
-
-  try {
-    const url = `${SCRIPT_URL}?date=${encodeURIComponent(isoDate)}&_t=${Date.now()}`;
-    const response = await fetch(url);
-    const result = await response.json();
-
-    if (result.status === "success" && Array.isArray(result.entries) && result.entries.length > 0) {
-      tableBody.innerHTML = "";
-      result.entries.forEach(item => addEmployeeRow(item));
-      setSyncBanner(
-        `Loaded ${result.entries.length} saved entries for ${isoDate} — edit any time/area and click Save / Update.`,
-        "loaded"
-      );
-    } else {
-      renderDefaultRows();
-      setSyncBanner(`No saved data yet for ${isoDate} — ready for fresh entry.`, "new");
-    }
-  } catch (err) {
-    renderDefaultRows();
-    setSyncBanner(`Could not fetch existing rows for ${isoDate}. You can still enter and save.`, "new");
-    console.error(err);
-  }
-}
-
-entryDateInput.addEventListener("change", () => {
-  loadDateEntries(entryDateInput.value);
-});
-
-reloadDateBtn.addEventListener("click", () => {
-  loadDateEntries(entryDateInput.value);
-});
-
-window.addEventListener("DOMContentLoaded", () => {
-  initTheme();
-  const today = new Date().toISOString().split("T")[0];
-  entryDateInput.value = today;
-  loadDateEntries(today);
-});
-
-// ফর্ম সাবমিট বা লাইভ আপডেট
+// ফর্ম সাবমিট এবং Google Sheet-এ ডেটা পাঠানো
 movementForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
@@ -285,20 +149,16 @@ movementForm.addEventListener("submit", async (e) => {
     const name = row.querySelector(".emp-name").value.trim();
     const status = row.querySelector(".status-select").value;
     const visitingArea = status === "Absent" ? "Absent" : row.querySelector(".visiting-area").value.trim();
-    const scheduled = status === "Absent" ? "" : (row.querySelector(".scheduled-time").value.trim() || DEFAULT_SCHEDULED_TIME);
     const inTime = status === "Absent" ? "" : row.querySelector(".in-time").value.trim();
     const outTime = status === "Absent" ? "" : row.querySelector(".out-time").value.trim();
-    const arrival = calculateArrival(status, scheduled, inTime).label;
 
     if (name !== "") {
       entries.push({
-        name,
-        status,
-        visitingArea,
-        scheduled,
-        inTime,
-        outTime,
-        arrival
+        name: name,
+        status: status,
+        visitingArea: visitingArea,
+        inTime: inTime,
+        outTime: outTime
       });
     }
   });
@@ -309,7 +169,7 @@ movementForm.addEventListener("submit", async (e) => {
   }
 
   submitBtn.disabled = true;
-  submitBtn.textContent = "Saving / Updating Google Sheet...";
+  submitBtn.textContent = "Saving to Google Sheet...";
   statusMessage.className = "status-hidden";
 
   const payload = {
@@ -321,7 +181,7 @@ movementForm.addEventListener("submit", async (e) => {
     const response = await fetch(SCRIPT_URL, {
       method: "POST",
       headers: {
-        "Content-Type": "text/plain;charset=utf-8"
+        "Content-Type": "text/plain;charset=utf-8",
       },
       body: JSON.stringify(payload)
     });
@@ -329,8 +189,15 @@ movementForm.addEventListener("submit", async (e) => {
     const result = await response.json();
 
     if (result.status === "success") {
-      showStatus(`Saved & updated data for ${selectedDate} in Google Sheet!`, "success");
-      await loadDateEntries(selectedDate);
+      showStatus("Data successfully saved to Google Sheet!", "success");
+      document.querySelectorAll("#tableBody tr").forEach(row => {
+        const selectEl = row.querySelector(".status-select");
+        selectEl.value = "Present";
+        row.querySelector(".visiting-area").value = "";
+        row.querySelector(".in-time").value = "";
+        row.querySelector(".out-time").value = "";
+        updateStatusVisual(selectEl);
+      });
     } else {
       showStatus("Error: " + result.message, "error");
     }
@@ -339,7 +206,7 @@ movementForm.addEventListener("submit", async (e) => {
     console.error(error);
   } finally {
     submitBtn.disabled = false;
-    submitBtn.textContent = "Save / Update Google Sheet";
+    submitBtn.textContent = "Save to Google Sheet";
   }
 });
 
