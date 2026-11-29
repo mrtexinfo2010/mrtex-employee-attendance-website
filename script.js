@@ -1,5 +1,5 @@
-// এখানে আপনার Google Apps Script Web App URL টি বসান
-const SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+// আপনার Apps Script Web App URL
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwcNN5HcUJAzNNxsabrafsK90tegfhp3V8AEGd6EeScdWQyy0Lfumxi4KVxjJmp2uISg/exec";
 
 // আপনার ছবির এমপ্লয়িদের ডিফল্ট তালিকা
 const defaultEmployees = [
@@ -63,11 +63,6 @@ addRowBtn.addEventListener("click", () => {
 movementForm.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  if (SCRIPT_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE") {
-    showStatus("Please add your Google Apps Script URL in script.js first!", "error");
-    return;
-  }
-
   const selectedDate = entryDateInput.value;
   const rows = document.querySelectorAll("#tableBody tr");
   const entries = [];
@@ -103,7 +98,6 @@ movementForm.addEventListener("submit", async (e) => {
   };
 
   try {
-    // CORS ইস্যু এড়াতে text/plain হিসেবে ডেটা পাঠানো হচ্ছে
     const response = await fetch(SCRIPT_URL, {
       method: "POST",
       headers: {
@@ -116,13 +110,12 @@ movementForm.addEventListener("submit", async (e) => {
 
     if (result.status === "success") {
       showStatus("Data successfully saved to Google Sheet!", "success");
-      // সাবমিট হওয়ার পর Visiting Area, In এবং Out ঘরগুলো ক্লিয়ার করে দেওয়া
       document.querySelectorAll(".visiting-area, .in-time, .out-time").forEach(input => input.value = "");
     } else {
       showStatus("Error: " + result.message, "error");
     }
   } catch (error) {
-    showStatus("Failed to connect to Google Sheet. Check your internet or Script URL.", "error");
+    showStatus("Failed to connect to Google Sheet. Check deployment access or internet.", "error");
     console.error(error);
   } finally {
     submitBtn.disabled = false;
