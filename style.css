@@ -27,6 +27,13 @@
   --absent-border: #d93025;
   --absent-badge: #d93025;
 
+  --early-bg: #e6f4ea;
+  --early-text: #137333;
+  --late-bg: #fce8e6;
+  --late-text: #c5221f;
+  --ontime-bg: #e8f0fe;
+  --ontime-text: #1967d2;
+
   --success-bg: #d4edda;
   --success-text: #155724;
   --success-border: #c3e6cb;
@@ -65,6 +72,13 @@ body.dark-theme {
   --absent-border: #ef4444;
   --absent-badge: #dc2626;
 
+  --early-bg: rgba(34, 197, 94, 0.18);
+  --early-text: #4ade80;
+  --late-bg: rgba(239, 68, 68, 0.18);
+  --late-text: #f87171;
+  --ontime-bg: rgba(59, 130, 246, 0.2);
+  --ontime-text: #60a5fa;
+
   --success-bg: rgba(34, 197, 94, 0.18);
   --success-text: #4ade80;
   --success-border: rgba(34, 197, 94, 0.4);
@@ -89,18 +103,17 @@ body {
 }
 
 .container {
-  max-width: 1050px;
+  max-width: 1180px;
   margin: 0 auto;
   background: var(--bg-card);
   padding: 25px;
   border-radius: 10px;
   box-shadow: var(--shadow);
   border: 1px solid var(--border-subtle);
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 header {
-  margin-bottom: 25px;
+  margin-bottom: 20px;
   border-bottom: 2px solid var(--border-subtle);
   padding-bottom: 15px;
 }
@@ -113,10 +126,6 @@ header {
   flex-wrap: wrap;
 }
 
-.header-titles {
-  text-align: left;
-}
-
 .header-titles h2 {
   color: var(--primary);
   font-size: 24px;
@@ -125,7 +134,7 @@ header {
 .header-titles p {
   color: var(--text-muted);
   font-size: 14px;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
 .theme-toggle-btn {
@@ -140,7 +149,6 @@ header {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .theme-toggle-btn:hover {
@@ -153,9 +161,9 @@ header {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 15px;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   background: var(--bg-muted);
-  padding: 15px;
+  padding: 14px 16px;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
 }
@@ -163,6 +171,7 @@ header {
 .date-picker-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -184,6 +193,31 @@ body.dark-theme .date-section input[type="date"] {
   color-scheme: dark;
 }
 
+.sync-banner {
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  border: 1px solid transparent;
+}
+
+.sync-new {
+  background-color: var(--ontime-bg);
+  color: var(--ontime-text);
+}
+
+.sync-loaded {
+  background-color: var(--present-bg);
+  color: var(--present-text);
+}
+
+.sync-loading {
+  background-color: var(--bg-muted);
+  color: var(--text-muted);
+  border-color: var(--border-color);
+}
+
 .table-responsive {
   overflow-x: auto;
 }
@@ -196,7 +230,7 @@ table {
 
 th, td {
   border: 1px solid var(--border-color);
-  padding: 10px;
+  padding: 9px;
   text-align: left;
   vertical-align: middle;
 }
@@ -206,17 +240,18 @@ th {
   color: #ffffff;
   font-weight: 600;
   text-align: center;
+  font-size: 13.5px;
 }
 
 td input,
 td select {
   width: 100%;
-  padding: 8px;
+  padding: 7px 8px;
   border: 1px solid var(--border-color);
   background-color: var(--input-bg);
   color: var(--text-main);
   border-radius: 4px;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 td input:disabled {
@@ -231,15 +266,22 @@ td select:focus {
   border-color: var(--primary);
 }
 
-/* Present & Absent স্টাইল */
+.col-name {
+  min-width: 150px;
+}
+
+.col-time {
+  min-width: 92px;
+}
+
 .status-cell {
-  min-width: 175px;
+  min-width: 165px;
 }
 
 .status-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .status-select {
@@ -263,9 +305,9 @@ td select:focus {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 10px;
+  padding: 5px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -278,6 +320,40 @@ td select:focus {
 .badge-absent {
   background-color: var(--absent-badge);
   color: #ffffff;
+}
+
+.arrival-cell {
+  min-width: 120px;
+  text-align: center;
+}
+
+.arrival-pill {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.arrival-early {
+  background-color: var(--early-bg);
+  color: var(--early-text);
+}
+
+.arrival-late {
+  background-color: var(--late-bg);
+  color: var(--late-text);
+}
+
+.arrival-ontime {
+  background-color: var(--ontime-bg);
+  color: var(--ontime-text);
+}
+
+.arrival-neutral {
+  color: var(--text-muted);
+  font-weight: 500;
 }
 
 .btn-primary {
@@ -306,16 +382,31 @@ td select:focus {
   background-color: var(--secondary);
   color: #ffffff;
   border: none;
-  padding: 8px 15px;
-  font-size: 14px;
+  padding: 8px 14px;
+  font-size: 13.5px;
   font-weight: 600;
   border-radius: 5px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
 .btn-secondary:hover {
   background-color: var(--secondary-hover);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background-color: var(--primary);
+  color: #ffffff;
 }
 
 .btn-delete {
@@ -327,7 +418,6 @@ td select:focus {
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
-  transition: background-color 0.2s ease;
 }
 
 .btn-delete:hover {
