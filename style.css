@@ -1,3 +1,79 @@
+:root {
+  --bg-page: #f4f7f6;
+  --bg-card: #ffffff;
+  --bg-muted: #f8f9fa;
+  --text-main: #333333;
+  --text-muted: #666666;
+  --border-color: #dddddd;
+  --border-subtle: #eaeaea;
+  --primary: #1a73e8;
+  --primary-hover: #1557b0;
+  --primary-disabled: #9bbcf0;
+  --secondary: #28a745;
+  --secondary-hover: #218838;
+  --danger: #dc3545;
+  --danger-hover: #c82333;
+  --input-bg: #ffffff;
+  --input-disabled-bg: #eef1f4;
+  --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+
+  --present-bg: #e6f4ea;
+  --present-text: #137333;
+  --present-border: #1e8e3e;
+  --present-badge: #1e8e3e;
+
+  --absent-bg: #fce8e6;
+  --absent-text: #c5221f;
+  --absent-border: #d93025;
+  --absent-badge: #d93025;
+
+  --success-bg: #d4edda;
+  --success-text: #155724;
+  --success-border: #c3e6cb;
+
+  --error-bg: #f8d7da;
+  --error-text: #721c24;
+  --error-border: #f5c6cb;
+}
+
+body.dark-theme {
+  --bg-page: #0f172a;
+  --bg-card: #1e293b;
+  --bg-muted: #273549;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-color: #334155;
+  --border-subtle: #334155;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-disabled: #1e3a8a;
+  --secondary: #22c55e;
+  --secondary-hover: #16a34a;
+  --danger: #ef4444;
+  --danger-hover: #dc2626;
+  --input-bg: #0f172a;
+  --input-disabled-bg: #162032;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+
+  --present-bg: rgba(34, 197, 94, 0.16);
+  --present-text: #4ade80;
+  --present-border: #22c55e;
+  --present-badge: #16a34a;
+
+  --absent-bg: rgba(239, 68, 68, 0.16);
+  --absent-text: #f87171;
+  --absent-border: #ef4444;
+  --absent-badge: #dc2626;
+
+  --success-bg: rgba(34, 197, 94, 0.18);
+  --success-text: #4ade80;
+  --success-border: rgba(34, 197, 94, 0.4);
+
+  --error-bg: rgba(239, 68, 68, 0.18);
+  --error-text: #f87171;
+  --error-border: rgba(239, 68, 68, 0.4);
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -6,36 +82,69 @@
 }
 
 body {
-  background-color: #f4f7f6;
-  color: #333;
+  background-color: var(--bg-page);
+  color: var(--text-main);
   padding: 20px;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .container {
   max-width: 1050px;
   margin: 0 auto;
-  background: #ffffff;
+  background: var(--bg-card);
   padding: 25px;
   border-radius: 10px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 header {
-  text-align: center;
   margin-bottom: 25px;
-  border-bottom: 2px solid #eaeaea;
+  border-bottom: 2px solid var(--border-subtle);
   padding-bottom: 15px;
 }
 
-header h2 {
-  color: #1a73e8;
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.header-titles {
+  text-align: left;
+}
+
+.header-titles h2 {
+  color: var(--primary);
   font-size: 24px;
 }
 
-header p {
-  color: #666;
+.header-titles p {
+  color: var(--text-muted);
   font-size: 14px;
   margin-top: 5px;
+}
+
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-muted);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--primary);
 }
 
 .date-section {
@@ -45,9 +154,16 @@ header p {
   flex-wrap: wrap;
   gap: 15px;
   margin-bottom: 20px;
-  background: #f8f9fa;
+  background: var(--bg-muted);
   padding: 15px;
   border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+}
+
+.date-picker-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .date-section label {
@@ -57,9 +173,15 @@ header p {
 
 .date-section input[type="date"] {
   padding: 8px 12px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--text-main);
   border-radius: 5px;
   font-size: 15px;
+}
+
+body.dark-theme .date-section input[type="date"] {
+  color-scheme: dark;
 }
 
 .table-responsive {
@@ -73,15 +195,15 @@ table {
 }
 
 th, td {
-  border: 1px solid #ddd;
+  border: 1px solid var(--border-color);
   padding: 10px;
   text-align: left;
   vertical-align: middle;
 }
 
 th {
-  background-color: #1a73e8;
-  color: white;
+  background-color: var(--primary);
+  color: #ffffff;
   font-weight: 600;
   text-align: center;
 }
@@ -90,20 +212,28 @@ td input,
 td select {
   width: 100%;
   padding: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--text-main);
   border-radius: 4px;
   font-size: 14px;
+}
+
+td input:disabled {
+  background-color: var(--input-disabled-bg);
+  color: var(--text-muted);
+  cursor: not-allowed;
 }
 
 td input:focus,
 td select:focus {
   outline: none;
-  border-color: #1a73e8;
+  border-color: var(--primary);
 }
 
 /* Present & Absent স্টাইল */
 .status-cell {
-  min-width: 165px;
+  min-width: 175px;
 }
 
 .status-box {
@@ -118,15 +248,15 @@ td select:focus {
 }
 
 .status-select.is-present {
-  background-color: #e6f4ea;
-  color: #137333;
-  border-color: #1e8e3e;
+  background-color: var(--present-bg);
+  color: var(--present-text);
+  border-color: var(--present-border);
 }
 
 .status-select.is-absent {
-  background-color: #fce8e6;
-  color: #c5221f;
-  border-color: #d93025;
+  background-color: var(--absent-bg);
+  color: var(--absent-text);
+  border-color: var(--absent-border);
 }
 
 .status-badge {
@@ -141,18 +271,18 @@ td select:focus {
 }
 
 .badge-present {
-  background-color: #1e8e3e;
+  background-color: var(--present-badge);
   color: #ffffff;
 }
 
 .badge-absent {
-  background-color: #d93025;
+  background-color: var(--absent-badge);
   color: #ffffff;
 }
 
 .btn-primary {
-  background-color: #1a73e8;
-  color: white;
+  background-color: var(--primary);
+  color: #ffffff;
   border: none;
   padding: 12px 28px;
   font-size: 16px;
@@ -160,44 +290,48 @@ td select:focus {
   border-radius: 6px;
   cursor: pointer;
   width: 100%;
-  transition: background 0.3s;
+  transition: background-color 0.25s ease;
 }
 
 .btn-primary:hover {
-  background-color: #1557b0;
+  background-color: var(--primary-hover);
 }
 
 .btn-primary:disabled {
-  background-color: #9bbcf0;
+  background-color: var(--primary-disabled);
   cursor: not-allowed;
 }
 
 .btn-secondary {
-  background-color: #28a745;
-  color: white;
+  background-color: var(--secondary);
+  color: #ffffff;
   border: none;
   padding: 8px 15px;
   font-size: 14px;
+  font-weight: 600;
   border-radius: 5px;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .btn-secondary:hover {
-  background-color: #218838;
+  background-color: var(--secondary-hover);
 }
 
 .btn-delete {
-  background-color: #dc3545;
-  color: white;
+  background-color: var(--danger);
+  color: #ffffff;
   border: none;
   padding: 6px 10px;
   border-radius: 4px;
   cursor: pointer;
   font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
 }
 
 .btn-delete:hover {
-  background-color: #c82333;
+  background-color: var(--danger-hover);
 }
 
 #statusMessage {
@@ -214,14 +348,14 @@ td select:focus {
 
 .status-success {
   display: block !important;
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
 }
 
 .status-error {
   display: block !important;
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
+  background-color: var(--error-bg);
+  color: var(--error-text);
+  border: 1px solid var(--error-border);
 }
