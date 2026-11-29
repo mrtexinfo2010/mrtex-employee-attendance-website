@@ -13,7 +13,7 @@
       <div class="header-top">
         <div class="header-titles">
           <h2>Employee Movement Log</h2>
-          <p>Live Movement, Arrival Timing & Attendance System</p>
+          <p>Daily Movement & Attendance Entry System</p>
         </div>
         <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle Light or Dark Theme">
           <span id="themeIcon">🌙</span>
@@ -26,15 +26,8 @@
       <div class="date-picker-group">
         <label for="entryDate">Select Date:</label>
         <input type="date" id="entryDate" required>
-        <button type="button" id="reloadDateBtn" class="btn-outline">Load Sheet Data</button>
       </div>
-      <div class="action-buttons-group">
-        <button type="button" id="addRowBtn" class="btn-secondary">+ Add Extra Row</button>
-      </div>
-    </div>
-
-    <div id="syncBanner" class="sync-banner sync-new">
-      New date selected — ready for fresh entry.
+      <button type="button" id="addRowBtn" class="btn-secondary">+ Add Extra Row</button>
     </div>
 
     <form id="movementForm">
@@ -45,10 +38,8 @@
               <th>Name</th>
               <th>Status</th>
               <th>Visiting Area</th>
-              <th>Scheduled</th>
               <th>In Time</th>
               <th>Out Time</th>
-              <th>Arrival</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -59,7 +50,7 @@
       </div>
 
       <div class="submit-section">
-        <button type="submit" id="submitBtn" class="btn-primary">Save / Update Google Sheet</button>
+        <button type="submit" id="submitBtn" class="btn-primary">Save to Google Sheet</button>
       </div>
     </form>
 
