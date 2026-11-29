@@ -1,6 +1,8 @@
 // আপনার Apps Script Web App URL
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwwcNN5HcUJAzNNxsabrafsK90tegfhp3V8AEGd6EeScdWQyy0Lfumxi4KVxjJmp2uISg/exec";
 
+const THEME_STORAGE_KEY = "movement_log_theme";
+
 // আপনার ছবির এমপ্লয়িদের ডিফল্ট তালিকা
 const defaultEmployees = [
   "Tahmina Islam",
@@ -23,9 +25,38 @@ const addRowBtn = document.getElementById("addRowBtn");
 const movementForm = document.getElementById("movementForm");
 const submitBtn = document.getElementById("submitBtn");
 const statusMessage = document.getElementById("statusMessage");
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+const themeIcon = document.getElementById("themeIcon");
+const themeText = document.getElementById("themeText");
 
-// পেজ লোড হলে আজকের তারিখ সেট করা এবং ডিফল্ট এমপ্লয়ি রো তৈরি করা
+// Light / Dark থিম সেট করার ফাংশন
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.body.classList.toggle("dark-theme", isDark);
+  themeIcon.textContent = isDark ? "☀️" : "🌙";
+  themeText.textContent = isDark ? "Light Mode" : "Dark Mode";
+  localStorage.setItem(THEME_STORAGE_KEY, isDark ? "dark" : "light");
+}
+
+function initTheme() {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme === "dark" || savedTheme === "light") {
+    applyTheme(savedTheme);
+  } else {
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(prefersDark ? "dark" : "light");
+  }
+}
+
+themeToggleBtn.addEventListener("click", () => {
+  const isCurrentlyDark = document.body.classList.contains("dark-theme");
+  applyTheme(isCurrentlyDark ? "light" : "dark");
+});
+
+// পেজ লোড হলে থিম, আজকের তারিখ এবং ডিফল্ট এমপ্লয়ি রো তৈরি করা
 window.addEventListener("DOMContentLoaded", () => {
+  initTheme();
+
   const today = new Date().toISOString().split("T")[0];
   entryDateInput.value = today;
 
